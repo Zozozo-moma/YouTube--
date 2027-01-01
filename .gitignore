@@ -1,0 +1,16 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.next/
+dist/
+*.mp4
+*.mp3
+*.wav
+.tmp/
+uploads/
