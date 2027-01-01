@@ -1,0 +1,11 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import ClipCard from "@/components/clip-card";
+import { getJob } from "@/lib/api";
+const stages = [["queued","Задача в очереди"],["fetching_metadata","Получаем информацию о видео"],["fetching_transcript","Извлекаем субтитры"],["analyzing","Анализируем смысл"],["cutting","Нарезаем клипы"],["completed","Готово"]];
+export default function JobPage() {
+  const { jobId } = useParams<{ jobId: string }>(); const [job,setJob] = useState<any>(null); const [error,setError] = useState("");
+  useEffect(() => { let alive = true; let timer: ReturnType<typeof setTimeout>; const poll = async () => { try { const data = await getJob(jobId); if (!alive) return; setJob(data); if (!["completed","failed"].includes(data.status)) timer = setTimeout(poll, 1800); } catch { if (alive) setError("Не удалось получить статус задачи."); } }; void poll(); return () => { alive = false; clearTimeout(timer); }; },[jobId]);
+  return <main className="mx-auto min-h-screen max-w-6xl px-6 py-12"><a href="/" className="text-sm text-blue-300">← На главную</a><h1 className="mt-8 text-3xl font-black">Обработка видео</h1>{error && <p className="mt-6 text-red-400">{error}</p>}{!job && !error && <div className="mt-8 animate-pulse rounded-2xl bg-white/5 p-8 text-white/40">Подключаемся к задаче…</div>}{job && <><div className="mt-8 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-blue-500 transition-all" style={{width:`${job.progress}%`}} /></div><p className="mt-3 text-sm text-white/45">{job.progress}% · {job.status}</p><div className="mt-8 space-y-3">{stages.map(([s,label])=><div key={s} className={job.status===s?"text-blue-300":"text-white/45"}>{stages.findIndex(x=>x[0]===s)<=stages.findIndex(x=>x[0]===job.status)?"✓":"○"}　{label}</div>)}</div>{job.error && <p className="mt-8 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">{job.error.message}</p>}{job.status==="completed" && <section className="mt-12"><h2 className="mb-6 text-2xl font-bold">Лучшие моменты</h2><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{(job.clips||[]).map((clip:any)=><ClipCard key={clip.id} clip={clip}/>)}</div></section>}</>}</main>;
+}
