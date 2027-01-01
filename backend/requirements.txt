@@ -1,0 +1,15 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+pydantic-settings>=2.5
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+celery[redis]>=5.4
+redis>=5.0
+openai>=1.50
+httpx>=0.27
+yt-dlp>=2024.10.22
+boto3>=1.35
+python-multipart>=0.0.12
+tenacity>=9
+isodate>=0.6
+pytest>=8
