@@ -76,3 +76,10 @@ npm run build
 Сервис предназначен для анализа публичных видео и создания коротких фрагментов. Пользователь несёт ответственность за соблюдение авторских прав, правил YouTube и применимого законодательства. Не используйте сервис для скачивания и распространения контента без разрешения правообладателя.
 
 The application must not bypass DRM, paywalls, age gates, private-video access controls or other access restrictions. Process only content the user is authorized to process.
+
+
+## Current implementation boundary
+
+The repository contains the UI, URL validation, job API, Redis rate limiter, YouTube Data API metadata adapter, AI selection helper, clip normalization, FFmpeg helper, storage signing helper, database models and tests. The Celery worker currently stops safely after metadata retrieval with `MEDIA_SOURCE_NOT_CONFIGURED`. This is intentional: YouTube Data API does not provide video bytes, and the media/transcript provider must be explicitly configured for content the operator is authorized to process. Do not treat this scaffold as a completed production video pipeline yet.
+
+Before public launch, finish and test: authorized media source adapter, official/authorized captions retrieval, Whisper fallback, S3 upload and signed clip URLs, TTL cleanup, robust per-IP rate limiting behind a trusted proxy, job ownership/access controls, retries and end-to-end tests.
