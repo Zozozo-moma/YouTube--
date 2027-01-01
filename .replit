@@ -1,0 +1,2 @@
+entrypoint = "README.md"
+run = "bash scripts/replit-workspace.sh"
