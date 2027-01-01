@@ -1,0 +1,7 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE jobs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID, source_url TEXT NOT NULL, video_id VARCHAR(11) NOT NULL, status VARCHAR(32) NOT NULL DEFAULT 'queued', progress SMALLINT NOT NULL DEFAULT 0 CHECK(progress BETWEEN 0 AND 100), error JSONB, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), expires_at TIMESTAMPTZ NOT NULL);
+CREATE INDEX jobs_status_idx ON jobs(status);
+CREATE INDEX jobs_expiry_idx ON jobs(expires_at);
+CREATE TABLE videos (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), job_id UUID NOT NULL UNIQUE REFERENCES jobs(id) ON DELETE CASCADE, title TEXT NOT NULL, channel_title TEXT, duration DOUBLE PRECISION NOT NULL, thumbnail TEXT, description TEXT, published_at TIMESTAMPTZ, language VARCHAR(20));
+CREATE TABLE transcripts (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, language VARCHAR(20), segments_json JSONB NOT NULL);
+CREATE TABLE clips (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), job_id UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, start_sec DOUBLE PRECISION NOT NULL, end_sec DOUBLE PRECISION NOT NULL, duration_sec DOUBLE PRECISION NOT NULL, title TEXT NOT NULL, description TEXT, score SMALLINT NOT NULL CHECK(score BETWEEN 0 AND 100), storage_key TEXT NOT NULL, download_url_expires_at TIMESTAMPTZ);
